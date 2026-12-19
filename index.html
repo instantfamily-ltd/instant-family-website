@@ -69,7 +69,9 @@ body.webgl .brand{display:inline-flex}
 .brand img{width:38px;height:38px;border-radius:50%;object-fit:cover;display:block;background:#fff}
 
 #intro{
-  position:fixed;left:50%;top:50%;
+  /* Low on screen so the logo plaque on the entrance wall
+     behind it stays fully visible at progress 0. */
+  position:fixed;left:50%;top:74%;
   transform:translate(-50%,-50%);z-index:24;width:min(92vw,560px);text-align:center;
   display:none;pointer-events:none;opacity:1;will-change:opacity,transform;
 }
@@ -294,7 +296,7 @@ body.webgl #more-hint{display:block}
   }
   .brand img{width:26px;height:26px}
 
-  #intro{top:47%;width:min(72vw,288px)}
+  #intro{top:76%;width:min(72vw,288px)}
   #intro .card{
     display:block;padding:18px 18px 15px;border-radius:26px;
     background:rgba(255,250,241,.86);
