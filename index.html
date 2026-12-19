@@ -249,10 +249,6 @@ body.webgl #more-hint{display:block}
 }
 #info footer a{color:var(--teal);font-weight:900;text-decoration:none}
 #info footer a:hover{text-decoration:underline}
-@media (max-width:700px){
-  #about .cols{grid-template-columns:1fr}
-  #intro .card{padding:22px 24px 18px}
-}
 @media (prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
   #info nav a,.faqs summary::after{transition:none}
@@ -282,16 +278,101 @@ body.webgl #more-hint{display:block}
 #fallback .foot{text-align:center;margin-top:34px}
 #fallback .foot p{color:var(--muted);font-weight:800;letter-spacing:.12em;text-transform:uppercase;font-size:.8rem;margin:0}
 
-@media (max-width:520px){
-  .brand{font-size:.94rem;padding-right:13px}
-  .brand img{width:32px;height:32px}
-  #dots{right:10px;gap:9px}
-  .caption span{padding:12px 22px}
-  #intro .card{padding:16px 20px 14px}
-}
 @media (prefers-reduced-motion:reduce){
   #intro .chev{animation:none}
   .email{transition:none}
+}
+
+/* ---------- mobile portrait: desktop proportions, scaled ----------
+   On desktop the intro card occupies roughly a third of the width
+   with the room breathing around it. Phones get the same feel:
+   a much smaller card, captions and info type scaled down in
+   proportion (still comfortably readable), and the camera pulled
+   back / widened in the script below so the home is seen whole
+   instead of cropped into a close-up. Desktop is untouched. */
+@media (max-width:700px){
+  #progress{height:4px}
+
+  .brand{
+    top:calc(10px + env(safe-area-inset-top,0px));left:10px;gap:7px;
+    padding:5px 12px 5px 6px;font-size:.82rem;
+  }
+  .brand img{width:26px;height:26px}
+
+  #intro{top:47%;width:min(72vw,288px)}
+  #intro .card{
+    display:block;padding:18px 18px 15px;border-radius:26px;
+    background:rgba(255,250,241,.86);
+  }
+  #intro img{
+    width:clamp(64px,19vw,78px);margin-bottom:10px;
+    box-shadow:0 10px 24px rgba(96,62,38,.26),0 0 0 4px rgba(255,255,255,.8),
+      0 0 0 6px rgba(43,138,165,.28);
+  }
+  #intro h2{font-size:clamp(1.24rem,5.7vw,1.42rem)}
+  #intro p{
+    margin:6px auto 0;max-width:31ch;
+    font-size:.9rem;line-height:1.45;
+  }
+  #intro .scroll-hint{margin-top:11px;gap:6px;font-size:.66rem;letter-spacing:.12em}
+  #intro .chev{width:13px;height:13px}
+
+  .caption{
+    bottom:calc(6vh + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    width:min(82vw,420px);
+  }
+  .caption span{
+    padding:10px 20px;border-radius:26px;
+    font-size:clamp(1.02rem,4.6vw,1.18rem);line-height:1.28;
+  }
+  #dots{right:10px;gap:8px}
+  #dots i{width:8px;height:8px}
+  #more-hint{
+    bottom:calc(6vh + 80px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    padding:7px 14px;font-size:.78rem;
+  }
+
+  #info{
+    border-radius:30px 30px 0 0;
+    padding:28px 16px calc(34px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    font-size:.97rem;
+  }
+  #info .grab{width:46px;height:5px;margin-bottom:20px}
+  #info nav{gap:7px;margin-bottom:34px}
+  #info nav a{padding:7px 13px;font-size:.86rem}
+  #info h2{font-size:1.72rem}
+  #info h3{font-size:1.08rem}
+  #info .section{margin-top:44px}
+  #info .lede{margin-top:12px;font-size:1rem}
+  #about .mission{margin-top:18px;font-size:1.28rem;line-height:1.38}
+  #about .cols{grid-template-columns:1fr;gap:16px;margin-top:22px}
+  #info .cards{gap:14px;margin-top:24px}
+  #info .card{padding:22px 20px;border-radius:24px}
+  #info .card .icon{width:46px;height:46px;border-radius:15px;margin-bottom:14px}
+  #info .card .icon svg{width:23px;height:23px}
+  #info .card p{margin-top:8px}
+  .values{gap:12px;margin-top:24px}
+  .value{padding:18px 20px;border-radius:20px}
+  .value h3{font-size:1rem}
+  .value p{font-size:.93rem}
+  .safeguarding{padding:26px 22px;border-radius:28px}
+  .safeguarding p{margin-top:14px;font-size:1rem}
+  .faqs{margin-top:22px;gap:10px}
+  .faqs details{border-radius:18px}
+  .faqs summary{padding:16px 48px 16px 18px;font-size:.98rem}
+  .faqs summary::after{right:16px;width:26px;height:26px;font-size:1.1rem}
+  .faqs details p{padding:0 18px 18px}
+  .contact{padding:30px 20px;border-radius:28px}
+  .contact img{width:96px;margin-bottom:16px}
+  .email{min-height:48px;padding:12px 20px;font-size:.95rem}
+  #info footer{margin-top:34px;font-size:.88rem}
+
+  #fallback{padding:26px 14px calc(36px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  #fallback .head{margin-bottom:22px}
+  #fallback .head img{width:96px;height:96px}
+  #fallback .head h2{margin-top:12px;font-size:1.7rem}
+  .moment{margin-bottom:18px;padding:14px;border-radius:22px}
+  .moment figcaption{margin-top:11px;font-size:1.15rem}
 }
 </style>
 </head>
@@ -553,7 +634,12 @@ function init(){
    Waypoints are pulled well back from each story moment (about
    3–3.8 m away while its caption holds) and the field of view
    widens on portrait screens, so each room is seen whole with
-   breathing space instead of close-up — including on phones.  */
+   breathing space instead of close-up — including on phones.
+   Portrait screens additionally pull the camera back along the
+   hallway axis (up to 0.9 m, tapering away over the last stretch
+   so the settle by the sunny window matches desktop exactly):
+   a pure function of aspect ratio and smoothed progress, so the
+   desktop framing is untouched and no input moves the camera. */
 var WAYPOINTS = [
   [ 0.55, 1.60,  4.05],   /* open front door            */
   [-0.55, 1.60,  1.95],   /* into the hallway           */
@@ -609,15 +695,29 @@ var scene = new THREE.Scene();
 scene.background = new THREE.Color(0xf7ead9);
 scene.fog = new THREE.Fog(0xf7ead9, 16, 30);
 
-/* Desktop keeps its original 50° field of view. On narrower /
-   portrait screens the view widens (toward a ~62° horizontal
-   field, capped at 82° vertical) so phones are not cropped
-   into a close-up. A fixed function of aspect ratio only —
-   never of any user input. */
+/* Desktop keeps its original 50° field of view and spline. On
+   narrower / portrait screens the view widens (toward a ~62°
+   horizontal field, capped at 88° vertical) and the camera
+   pulls back along the hallway (pullMax, up to 0.9 m on a
+   phone, none once the aspect reaches ~1.05), so phones frame
+   the room the way desktop does instead of cropping into a
+   close-up. Fixed functions of aspect ratio only — never of
+   any user input. The pull-back is applied in the frame loop
+   and tapers to zero by progress 0.94 (see below), so every
+   divider opening is crossed on its open side and the final
+   settle by the sunny window is identical on every screen. */
+var pullMax = 0;
 function fitFov(){
   var aspect = window.innerWidth / Math.max(1, window.innerHeight);
   var v = 2 * Math.atan(Math.tan(31 * Math.PI / 180) / aspect) * 180 / Math.PI;
-  return Math.min(82, Math.max(50, v));
+  pullMax = 0.9 * clamp01((1.05 - aspect) / 0.55);
+  return Math.min(88, Math.max(50, v));
+}
+function pullBack(p){
+  if (pullMax <= 0 || p >= 0.94) return 0;
+  if (p <= 0.70) return pullMax;
+  var s = (p - 0.70) / 0.24;
+  return pullMax * (1 - s * s * (3 - 2 * s)); /* smoothstep taper */
 }
 var camera = new THREE.PerspectiveCamera(fitFov(), window.innerWidth / window.innerHeight, 0.1, 60);
 camera.up.set(0, 1, 0);
@@ -1426,6 +1526,7 @@ function frame(now){
 
   posCurve.getPoint(smoothed, camPos);
   tgtCurve.getPoint(smoothed, camTgt);
+  camPos.z += pullBack(smoothed); /* portrait pull-back; 0 on desktop */
   camera.position.copy(camPos);
   camera.up.set(0, 1, 0);
   camera.lookAt(camTgt);
