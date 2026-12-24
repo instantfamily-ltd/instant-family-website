@@ -20,8 +20,7 @@
     --shadow:0 18px 44px rgba(96,62,38,.22);
   }
   *{box-sizing:border-box}
-  html{scroll-behavior:auto;scroll-snap-type:y mandatory}
-  html.snap-off{scroll-snap-type:none}
+  html{scroll-behavior:auto;overscroll-behavior-y:contain}
   body{margin:0;font-family:"Nunito",ui-rounded,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background:var(--cream);
     padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
   img{display:block;max-width:100%}
@@ -38,7 +37,7 @@
        drawn on canvas plays the walk between locked scenes, mapped
        directly to scroll position: no video seeking, no smoothing
        chase, no lag, overshoot or bounce. ---------- */
-  .journey{position:relative;background:#3a2a1c;touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+  .journey{position:relative;background:#3a2a1c;touch-action:pan-y pinch-zoom;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
   /* The scene fills the screen width (on portrait phones it is
      framed a little taller, 4:3, with a gentle centre-weighted
      crop that keeps the whole bed incl. legs, the window sofa
@@ -53,7 +52,7 @@
     --scene-top:max(64px,calc((100svh - var(--scene-h) - 168px)/2));
     position:sticky;top:0;height:100svh;margin-bottom:-100svh;z-index:1;overflow:hidden;
     display:flex;align-items:flex-start;justify-content:center;
-    padding-top:var(--scene-top);background:#f3e2c0;touch-action:pan-y}
+    padding-top:var(--scene-top);background:#f3e2c0;touch-action:pan-y pinch-zoom}
   /* One full-screen snap section per scene: mandatory snap with
      snap-stop always locks every scene on screen and a normal
      swipe can never skip or overshoot a scene. Between locks the
@@ -61,7 +60,7 @@
      position (no smoothing chase, so no lag, overshoot or bounce
      after the lock). Snap is released only once the info section
      has locked at the top, so the info text then scrolls freely. */
-  .scene{height:100svh;padding:0;margin:0;scroll-margin:0;scroll-snap-align:start;scroll-snap-stop:always;pointer-events:none}
+  .scene{height:100svh;padding:0;margin:0;scroll-margin:0;pointer-events:none}
   /* The bedroom growing up is ONE continuous slow segment: the
      bedroom lock section is 300svh tall. When the bedroom lock
      arrives from the living room, the page itself slowly scrolls
@@ -77,11 +76,17 @@
      room was skipped, the scroll rested bubble-free at
      intermediate stages, and the older room acted as an extra
      stop.) */
-  .scene-grow{height:300svh}
+  /* Segment scroll lengths retuned so every part of the walk
+     moves at roughly the same camera speed (~28 frames per
+     screen): outside 180, hallway 90, drawings 105, living 105,
+     bedroom grow 160, oldest-to-window 125, window-to-info 100. */
+  .seg0{height:180svh}.seg1{height:90svh}.seg2{height:105svh}
+  .seg3{height:105svh}.seg4{height:160svh}.seg5{height:125svh}
+  .seg6{height:100svh}
   /* Whole frame, never cropped, never panned, never rescaled
      mid-scroll. Capped at 1600px wide — the frames' native width —
      so laptop screens never upscale them into softness. */
-  .frame{position:relative;width:var(--scene-w);aspect-ratio:16/9;flex:none;pointer-events:none;touch-action:pan-y;
+  .frame{position:relative;width:var(--scene-w);aspect-ratio:16/9;flex:none;pointer-events:none;touch-action:pan-y pinch-zoom;
     box-shadow:0 18px 44px rgba(96,62,38,.20)}
   .frame .poster,.frame canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:42% 50%}
   .frame canvas{display:block}
@@ -98,7 +103,7 @@
     border:2.5px solid rgba(255,250,241,.35);border-top-color:#f0a56b;
     animation:spin .8s linear infinite}
   @keyframes spin{to{transform:rotate(360deg)}}
-  .loading.done{opacity:0;visibility:hidden}
+  .loading.done{opacity:0;visibility:hidden;transition:opacity .6s ease,visibility 0s linear .6s}
 
   .progress{position:absolute;top:0;left:0;right:0;height:5px;z-index:30;pointer-events:none;background:rgba(255,250,241,.35)}
   .progress-bar{height:100%;width:100%;transform:scaleX(0);transform-origin:0 50%;border-radius:0 99px 99px 0;
@@ -151,7 +156,7 @@
   .dots{position:absolute;right:16px;top:50%;transform:translateY(-50%);z-index:25;pointer-events:none;
     display:flex;flex-direction:column;gap:11px}
   .dots i{width:10px;height:10px;border-radius:50%;background:rgba(255,250,241,.65);
-    border:1.5px solid rgba(122,92,70,.45);transition:transform .35s ease,background .35s ease}
+    border:1.5px solid rgba(122,92,70,.45)}
   .dots i.on{background:var(--peach);transform:scale(1.45);border-color:#fff}
 
 
@@ -224,7 +229,7 @@
      is opaque and sticky with anchor offsets below, so no heading
      or paragraph is ever covered or clipped. */
   .info{background:linear-gradient(var(--cream),#fdf1dc 40%,#f7ecd7);
-    position:relative;z-index:5;scroll-snap-align:start;scroll-snap-stop:always}
+    position:relative;z-index:5}
   nav{position:sticky;top:0;z-index:20;background:#fffaf1;border-bottom:1px solid #ecd9b8;
     box-shadow:0 6px 18px rgba(96,62,38,.10)}
   nav .wrap{display:flex;gap:4px;align-items:center;justify-content:space-between;max-width:1080px;margin:0 auto;padding:8px 14px;flex-wrap:wrap}
@@ -274,7 +279,7 @@
      list instead of the scroll walkthrough. */
   .reduced-list{display:none}
   @media (prefers-reduced-motion:reduce){
-    html{scroll-behavior:auto;scroll-snap-type:none}
+    html{scroll-behavior:auto}
     .scroll-hint .chev,.music-btn .bars i{animation:none}
     .journey{display:none}
     .info{margin-top:0}
@@ -340,12 +345,13 @@
        the room slowly grows up on its own, flowing through
        every intermediate frame to the oldest bedroom (no extra scroll), then the next
        scroll continues into the sunny window. -->
-  <section class="scene" aria-hidden="true"></section>
-  <section class="scene" aria-hidden="true"></section>
-  <section class="scene" aria-hidden="true"></section>
-  <section class="scene" aria-hidden="true"></section>
-  <section class="scene scene-grow" aria-hidden="true"></section>
-  <section class="scene" aria-hidden="true"></section>
+  <section class="scene seg0" aria-hidden="true"></section>
+  <section class="scene seg1" aria-hidden="true"></section>
+  <section class="scene seg2" aria-hidden="true"></section>
+  <section class="scene seg3" aria-hidden="true"></section>
+  <section class="scene seg4" aria-hidden="true"></section>
+  <section class="scene seg5" aria-hidden="true"></section>
+  <section class="scene seg6" aria-hidden="true"></section>
 </div>
 
 
@@ -479,235 +485,310 @@
 
 <script>
 (function(){
+  'use strict';
+  /* ============================================================
+     Instant Family walkthrough — polished engine (Dec 2026)
+     Same house, rooms, pictures, captions and styling as before.
+     What changed is only who owns the scroll position and how
+     scroll position maps to frames:
+
+     ONE controller owns scroll. There is no CSS scroll-snap, no
+     settle timer fighting the browser, no snap toggling, and the
+     bedroom grow-up uses the same tween machinery as every other
+     settle — so nothing can bounce, yank, snap back or reverse
+     against the reader. Any scroll input cancels a tween at once
+     and the reader's own scroll takes over from exactly where
+     the picture is.
+
+     Frames crossfade fractionally in EVERY segment (not just the
+     bedroom), pacing is evened out (segment scroll lengths are
+     retuned to ~28 frames per screen and, within each segment,
+     scroll is remapped by how much the picture actually changes
+     frame-to-frame), and a missing frame never shows a wrong
+     neighbour that then jumps — the last exact frame is held
+     while the needed pair decodes.
+     ============================================================ */
   var journey=document.getElementById('journey');
   var canvas=document.getElementById('walk');
   var ctx=canvas.getContext('2d');
+  var poster=document.querySelector('.frame .poster');
   var intro=document.getElementById('intro');
   var brand=document.getElementById('brand');
   var captions=[].slice.call(document.querySelectorAll('[data-caption]'));
   var dots=[].slice.call(document.querySelectorAll('#dots i'));
+  var dotsWrap=document.getElementById('dots');
   var progressBar=document.getElementById('progress-bar');
   var info=document.getElementById('info');
-  var dotsWrap=document.getElementById('dots');
-  var frame=document.querySelector('.frame');
+  var frameEl=document.querySelector('.frame');
+  var stickyEl=journey.querySelector('.sticky');
   var loading=document.getElementById('loading');
   var loadingText=document.getElementById('loading-text');
-  var reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var portrait=window.matchMedia('(max-aspect-ratio:1/1)');
+  var sceneEls=[].slice.call(document.querySelectorAll('.scene'));
+  var reducedMQ=window.matchMedia('(prefers-reduced-motion: reduce)');
+  var reduced=reducedMQ.matches;
 
   function clamp(v){return Math.max(0,Math.min(1,v))}
   function fade(p,a,b){return clamp((p-a)/(b-a))}
   function lerp(a,b,t){return a+(b-a)*t}
   function smoother(t){t=clamp(t);return t*t*t*(t*(t*6-15)+10)}
-  function band(p,a,b,edge){
-    return Math.min(smoother(fade(p,a,a+edge)),1-smoother(fade(p,b-edge,b)));
+  function easeInOutCubic(t){t=clamp(t);return t<0.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2}
+  /* Near-linear with soft ends: derivative ratio max/min ~1.2,
+     so the grow-up never surges or stalls. */
+  function gentleEase(t){t=clamp(t);return 0.85*t+0.15*smoother(t)}
+
+  /* ---------- Locks ----------
+     Scene position ("pos"): 0 outside, 1 hallway, 2 drawings,
+     3 living room, 4 youngest bedroom, 4.7 oldest bedroom
+     (rest point after the grow-up), 5 sunny window, 6 info top.
+     Spacer sections in the HTML are sized so every segment is
+     roughly 28 frames per screen of scroll. */
+  var LOCK_POS=[0,1,2,3,4,4.7,5,6];
+  var LOCK_FRAMES=[1,52,77,106,135,180,215,215];
+  var LAST_SCENE=5;
+  var FRAME_MIN=1,FRAME_MAX=215;
+
+  /* Arc-length tables: cumulative share of visual change across
+     each segment (from a frame-by-frame audit of all 229 frames,
+     smoothed and rate-capped). Scrolling spends a little more
+     distance where the picture changes fast (the door opening,
+     the window pan) and less where frames are near-duplicates,
+     so camera speed feels even instead of surging and stalling.
+     Blended with plain linear mapping; endpoints are exact. */
+  var ARC=[[0.0, 0.0142, 0.0293, 0.046, 0.0639, 0.0827, 0.1023, 0.1225, 0.1432, 0.1644, 0.186, 0.2083, 0.2314, 0.2552, 0.2793, 0.3038, 0.3287, 0.3542, 0.3808, 0.4085, 0.4373, 0.4667, 0.4966, 0.5273, 0.5587, 0.59, 0.6197, 0.6459, 0.6694, 0.6922, 0.7173, 0.7406, 0.7593, 0.7726, 0.7852, 0.7992, 0.8145, 0.8291, 0.8424, 0.8548, 0.8675, 0.8802, 0.8926, 0.9047, 0.9167, 0.9287, 0.9407, 0.9521, 0.9632, 0.9745, 0.987, 1.0], [0.0, 0.0489, 0.0994, 0.1528, 0.2072, 0.2634, 0.3222, 0.3842, 0.4466, 0.509, 0.5715, 0.6319, 0.6863, 0.7337, 0.7737, 0.8057, 0.8283, 0.8474, 0.8664, 0.8855, 0.9046, 0.9237, 0.9428, 0.9618, 0.9809, 1.0], [0.0, 0.0178, 0.0355, 0.0533, 0.0711, 0.0888, 0.1074, 0.131, 0.1581, 0.1874, 0.2181, 0.251, 0.2869, 0.3256, 0.3661, 0.4074, 0.4495, 0.4924, 0.5365, 0.5814, 0.6267, 0.6717, 0.716, 0.7594, 0.8025, 0.8465, 0.8881, 0.9271, 0.9635, 1.0], [0.0, 0.0458, 0.0936, 0.1441, 0.1947, 0.2447, 0.295, 0.3455, 0.3953, 0.4441, 0.4915, 0.5354, 0.5763, 0.6146, 0.6521, 0.6868, 0.7187, 0.748, 0.775, 0.8002, 0.8234, 0.8445, 0.8641, 0.8831, 0.902, 0.921, 0.9403, 0.9597, 0.9797, 1.0], [0.0, 0.0411, 0.0821, 0.1232, 0.1643, 0.2053, 0.2408, 0.2669, 0.2849, 0.2979, 0.3104, 0.323, 0.3355, 0.3486, 0.3626, 0.3773, 0.3934, 0.4107, 0.4281, 0.4437, 0.4576, 0.4704, 0.4846, 0.5, 0.5175, 0.5358, 0.5537, 0.5691, 0.5818, 0.5944, 0.6069, 0.6195, 0.632, 0.6446, 0.6571, 0.6742, 0.7003, 0.7339, 0.7625, 0.7863, 0.8091, 0.8387, 0.8768, 0.9179, 0.9589, 1.0], [0.0, 0.0225, 0.0453, 0.0693, 0.0946, 0.1218, 0.1508, 0.1818, 0.2153, 0.2513, 0.2896, 0.3289, 0.368, 0.4069, 0.4462, 0.4864, 0.527, 0.5681, 0.6091, 0.6497, 0.6874, 0.7222, 0.7536, 0.7819, 0.8068, 0.8285, 0.8477, 0.8649, 0.8808, 0.8965, 0.9124, 0.9291, 0.9464, 0.9642, 0.982, 1.0]];
+  function arcFrame(seg,u){
+    var a=LOCK_FRAMES[seg],b=LOCK_FRAMES[seg+1];
+    var table=ARC[seg];
+    if(!table||u<=0)return a;
+    if(u>=1)return b;
+    var lo=0,hi=table.length-1;
+    while(hi-lo>1){var mid=(lo+hi)>>1;if(table[mid]<=u)lo=mid;else hi=mid}
+    var span=table[hi]-table[lo];
+    var frac=span>0?(u-table[lo])/span:0;
+    var arc=a+lo+frac;
+    var linear=lerp(a,b,u);
+    return lerp(linear,arc,0.6);
+  }
+  function frameAtPos(pos){
+    if(pos<=0)return LOCK_FRAMES[0];
+    if(pos>=LAST_SCENE)return 215; /* sunny-window lock frame */
+    for(var i=0;i<LOCK_POS.length-2;i++){
+      if(pos<LOCK_POS[i+1]){
+        var u=(pos-LOCK_POS[i])/(LOCK_POS[i+1]-LOCK_POS[i]);
+        /* Segment index for ARC: locks 0-1,1-2,2-3,3-4,4-4.7,4.7-5 */
+        return arcFrame(i,u);
+      }
+    }
+    return 215;
+  }
+  function lockOpacity(pos,scene){
+    var d=Math.abs(pos-scene);
+    return 1-smoother(fade(d,0.03,0.13));
   }
 
-  /* ================= Frame sequence =================
-     229 frames at 8fps, each a full 1600x900 WebP (quality 66,
-     lightly sharpened from the 1920x1080 master; 12.4MB in total,
-     against 20MB for the old 343-frame 1280px set). Frames stream in
-     coarse-to-fine (every 16th, then 8th, 4th, 2nd, then the rest)
-     with the neighbourhood of the current scroll position always
-     jumping the queue, so the walk is scrubbable in moments; the
-     loading pill counts the coarse pass and clears as soon as the
-     whole journey is covered, while the remaining frames keep
-     streaming in silently. Decoded bitmaps are kept only in a small
-     window around the scroll position, so memory stays modest on
-     phones however far you scroll. Drawing is a single drawImage of
-     the nearest frame, only when its index changes — no video
-     seeking, no decoder stalls, no lag. */
-  var FRAME_COUNT=229;
-  /* Locked scene frames (0-based), one per scene and one different
-     word bubble per lock: outside "Breathe. You're safe.", hallway
-     "Welcome home.", drawings wall "Every family starts with a
-     hello.", living room "Room to play, learn and grow.", bedroom
-     "A safe space of their own.", sunny window "A bright start to
-     every day.". The bedroom lock is the younger pastel room
-     (frame 135, teddy and drawings) so it is never skipped: from
-     there one continuous slow segment (the tall bedroom section)
-     grows the room through the mid bedroom, older bedroom and
-     oldest room into the window, with no intermediate locks,
-     rests or stops, and the bedroom bubble stays up while the
-     room grows, fading out just before the window. Each lock
-     frame is the sharpest settled frame of its scene — chosen by
-     Laplacian-variance sharpness and frame-to-frame stillness,
-     then visually checked — never a mid-morph blur frame. */
-  var SCENE_FRAMES=[1,52,77,106,135,215];
-  /* Bedroom growing up + sunny window: the FULL continuous frame
-     sequence is displayed, every intermediate frame in order —
-     younger pastel (135) morphing gradually through the mid teal
-     and older rooms to the oldest green room (180), then panning
-     continuously to the sunny window seat (215). No stage
-     whitelist and no cuts: whitelisting only the sharp settled
-     stages made the bed jump between three different beds
-     instead of flowing. The original morph frames between
-     stages are softer than the settled frames; that softness is
-     accepted during the transition (the word bubble sits in
-     front covering the bottom band, raised at the oldest room),
-     while the locks themselves — youngest bedroom and sunny
-     window — are sharp settled frames. Adjacent frames are
-     crossfaded (see drawFrame) so the bed and room morph
-     gradually with no sudden swap. */
-  var FLOW_START=135,FLOW_OLDEST=180,FLOW_END=215;
-  var FLOW_FRAMES=[];
-  for(var fi=FLOW_START;fi<=FLOW_END;fi++)FLOW_FRAMES.push(fi);
-  /* No pan centres: the whole frame is shown on every screen, so
-     nothing is ever chopped at the sides. */
-  var blobs=new Array(FRAME_COUNT);
-  var state=new Array(FRAME_COUNT); /* 0 pending, 1 fetching, 2 done, 3 failed */
-  var attempts=new Array(FRAME_COUNT);
-  for(var si=0;si<FRAME_COUNT;si++){state[si]=0;attempts[si]=0}
-  var bitmaps={},decoding={};
-  var loadedCount=0,lastPct=-1;
-  /* The pill tracks the coarse pass (every 4th frame): once those are
-     in, the whole journey is covered and scrubbable, so the pill
-     clears and the rest stream in silently behind the scroll. */
-  var COARSE_TOTAL=0,coarseLoaded=0;
-  for(var ci=0;ci<FRAME_COUNT;ci+=4)COARSE_TOTAL++;
-  function isCoarse(i){return i%4===0||i===FRAME_COUNT-1}
-  var currentFrame=0,drawnFrame=-999,canvasDirty=true,windowCentre=-999;
-  var lastDir=1,drawnIndex=-999;
+  /* ---------- Geometry (measured, frozen while scrubbing) ---------- */
+  var geo={top:0,offsets:[],infoAt:1,vw:1};
+  var measuredW=0,pendingMeasure=false;
+  function measure(){
+    measuredW=window.innerWidth;
+    var sy=window.scrollY||window.pageYOffset||0;
+    var jr=journey.getBoundingClientRect();
+    geo.top=jr.top+sy;
+    geo.vw=window.innerWidth;
+    geo.offsets=sceneEls.map(function(el){
+      return el.getBoundingClientRect().top+sy-geo.top;
+    });
+    geo.infoAt=info.getBoundingClientRect().top+sy-geo.top;
+    geo.offsets.push(geo.infoAt);
+    /* Scene width in pixels: a percentage custom property would
+       resolve against width in .frame but against height in the
+       captions' top calculations, detaching bubbles from the
+       picture. 100vw would include a classic scrollbar. */
+    var containerW=journey.clientWidth||window.innerWidth;
+    var portrait=window.innerHeight>=window.innerWidth;
+    if(!measure._probe){
+      measure._probe=document.createElement('div');
+      measure._probe.style.cssText='position:absolute;height:100svh;width:0;visibility:hidden;pointer-events:none';
+      journey.appendChild(measure._probe);
+    }
+    var svh=measure._probe.clientHeight||window.innerHeight;
+    var sceneW=portrait?containerW
+      :Math.min(containerW,(svh-200)*1.7778,1600);
+    stickyEl.style.setProperty('--scene-w',Math.max(1,sceneW)+'px');
+    var fw=frameEl.clientWidth||geo.vw;
+    var fh=frameEl.clientHeight||Math.round(fw*9/16);
+    var scale=Math.min(window.devicePixelRatio||1,2);
+    var bw=Math.min(Math.round(fw*scale),1600);
+    var bh=Math.max(1,Math.round(bw*fh/fw));
+    if(canvas.width!==bw||canvas.height!==bh){
+      /* Resizing clears the canvas: keep the current picture
+         and redraw it scaled in the same task, so the scene
+         never blanks or flashes the poster mid-journey. */
+      var keep=null;
+      if(canvas.width>0&&drawnFrame!==-999){
+        keep=document.createElement('canvas');
+        keep.width=canvas.width;keep.height=canvas.height;
+        keep.getContext('2d').drawImage(canvas,0,0);
+      }
+      canvas.width=bw;canvas.height=bh;
+      ctx.imageSmoothingEnabled=true;
+      ctx.imageSmoothingQuality='high';
+      if(keep)ctx.drawImage(keep,0,0,bw,bh);
+      canvasDirty=true;
+    }
+  }
+  function posFromScroll(){
+    var y=(window.scrollY||window.pageYOffset||0)-geo.top;
+    var offs=geo.offsets;
+    if(y<=offs[0])return LOCK_POS[0]+(y-offs[0])/Math.max(1,offs[1]-offs[0]);
+    for(var i=0;i<LOCK_POS.length-1;i++){
+      if(y<offs[i+1]){
+        return LOCK_POS[i]+(y-offs[i])/(offs[i+1]-offs[i])*(LOCK_POS[i+1]-LOCK_POS[i]);
+      }
+    }
+    var last=LOCK_POS.length-1;
+    return LOCK_POS[last]+(y-offs[last])/Math.max(1,offs[last]-offs[last-1]);
+  }
+  function scrollYForPos(pos){
+    var offs=geo.offsets;
+    if(pos<=LOCK_POS[0]){
+      return geo.top+offs[0]+(pos-LOCK_POS[0])/(LOCK_POS[1]-LOCK_POS[0])*(offs[1]-offs[0]);
+    }
+    for(var i=0;i<LOCK_POS.length-1;i++){
+      if(pos<LOCK_POS[i+1]){
+        return geo.top+offs[i]+(pos-LOCK_POS[i])/(LOCK_POS[i+1]-LOCK_POS[i])*(offs[i+1]-offs[i]);
+      }
+    }
+    var last=LOCK_POS.length-1;
+    return geo.top+offs[last]+(pos-LOCK_POS[last])/(LOCK_POS[last]-LOCK_POS[last-1])*(offs[last]-offs[last-1]);
+  }
 
+  /* ---------- Frame loading / decoding ---------- */
+  var blobs={},state={},attempts={};
+  var bitmaps={},decoding={},decodeQueue=[],decodeFailed={};
+  var currentFrame=LOCK_FRAMES[0],drawnFrame=-999,canvasDirty=true;
+  var lastDir=1,posterHidden=false;
+  var readyCount=0,READY_TOTAL=0,loadingDone=false;
+  for(var fi=FRAME_MIN;fi<=FRAME_MAX;fi++){state[fi]=0;attempts[fi]=0}
+  /* "Ready" = the first two segments fully in hand, so the start
+     of the walk is exact; the rest streams silently ahead of
+     the reader. */
+  READY_TOTAL=LOCK_FRAMES[2]-FRAME_MIN+1;
   function frameURL(i){
     var n=String(i+1);
     while(n.length<4)n='0'+n;
     return 'assets/frames/f'+n+'.webp';
   }
-
-  /* Coarse-to-fine order: stride 16, 8, 4, 2, 1 */
-  var order=SCENE_FRAMES.concat(FLOW_FRAMES);
-  [16,8,4,2,1].forEach(function(stride){
-    for(var i=0;i<FRAME_COUNT;i+=stride){
-      if((stride===16||i%(stride*2)!==0)&&order.indexOf(i)<0)order.push(i);
-    }
-  });
-  if(order.indexOf(FRAME_COUNT-1)<0)order.push(FRAME_COUNT-1);
-  var orderPtr=0;
-
-  function nextIndex(){
-    var t=Math.round(currentFrame),d,i;
-    /* 1. Ahead of the reader in their scroll direction first, so a
-       fast scroll never outruns the decoded frames into blur. */
-    for(d=0;d<=28;d++){
-      i=t+lastDir*d; if(i>=0&&i<FRAME_COUNT&&state[i]===0){state[i]=1;return i}
-      i=t-lastDir*d; if(d>0&&i>=0&&i<FRAME_COUNT&&state[i]===0){state[i]=1;return i}
-    }
-    /* 2. Coarse-to-fine fill for the rest of the journey */
-    while(orderPtr<order.length&&state[order[orderPtr]]!==0)orderPtr++;
-    if(orderPtr<order.length){i=order[orderPtr];state[i]=1;return i}
-    /* 3. Anything left, nearest to the reader */
-    for(d=21;d<FRAME_COUNT;d++){
-      i=t+d; if(i<FRAME_COUNT&&state[i]===0){state[i]=1;return i}
-      i=t-d; if(i>=0&&state[i]===0){state[i]=1;return i}
-    }
-    return -1;
-  }
-
   function updateLoading(){
-    var pct=Math.min(100,Math.round(coarseLoaded/COARSE_TOTAL*100));
-    if(pct===lastPct)return;
-    lastPct=pct;
+    if(loadingDone)return;
+    var pct=Math.min(100,Math.round(readyCount/READY_TOTAL*100));
     if(pct>=100){
+      loadingDone=true;
       loadingText.textContent='Walkthrough ready';
       loading.classList.add('done');
     }else{
       loadingText.textContent='Loading the walkthrough… '+pct+'%';
     }
   }
-
-  function decode(i){
-    if(i<0||i>=FRAME_COUNT||bitmaps[i]||decoding[i]||!blobs[i])return;
-    decoding[i]=1;
-    function done(bm){
-      delete decoding[i];
-      bitmaps[i]=bm;
-      if(Math.abs(i-currentFrame)<=16)canvasDirty=true;
-      kick();
+  function nextFetchIndex(){
+    var best=-1,bestScore=1e18;
+    for(var i=FRAME_MIN;i<=FRAME_MAX;i++){
+      if(state[i]!==0)continue;
+      var d=i-currentFrame;
+      /* Ahead of the reader first, then behind; distance wins. */
+      var score=Math.abs(d)+(d*lastDir<0?14:0);
+      if(score<bestScore){bestScore=score;best=i}
     }
-    function viaImage(){
-      var img=new Image();
-      var url=URL.createObjectURL(blobs[i]);
-      img.onload=function(){img._url=url;done(img)};
-      img.onerror=function(){delete decoding[i];URL.revokeObjectURL(url)};
-      img.src=url;
-    }
-    if(window.createImageBitmap){
-      createImageBitmap(blobs[i]).then(done).catch(viaImage);
-    }else{viaImage()}
+    if(best>=0)state[best]=1;
+    return best;
   }
-
-  function ensureWindow(centre){
-    if(Math.abs(centre-windowCentre)<3&&!canvasDirty)return;
-    windowCentre=centre;
-    var i;
-    /* Small decode window: a 1600x900 bitmap is ~5.8MB decoded, so
-       ±8 frames is ~100MB worst case and usually far less; compressed
-       blobs for the whole journey are only 12.4MB. */
-    /* Every frame in order, including all the bedroom morph
-       frames: decode around the current frame and well ahead in
-       the scroll/autoplay direction, so the growing-up flow
-       never stalls waiting for the next intermediate frame. */
-    for(i=centre-6;i<=centre+6;i++)decode(i);
-    for(i=1;i<=18;i++)decode(centre+lastDir*i);
-    for(var k in bitmaps){
-      i=+k;
-      if(Math.abs(i-centre)>28){
-        var bm=bitmaps[k];
-        if(bm.close)bm.close();
-        if(bm._url)URL.revokeObjectURL(bm._url);
-        delete bitmaps[k];
-      }
-    }
-  }
-
-  function worker(){
-    var idx=nextIndex();
+  function fetchWorker(){
+    var idx=nextFetchIndex();
     if(idx<0)return;
     fetch(frameURL(idx)).then(function(r){
       if(!r.ok)throw new Error(r.status);
       return r.blob();
     }).then(function(b){
-      blobs[idx]=b;state[idx]=2;loadedCount++;
-      if(isCoarse(idx))coarseLoaded++;
-      updateLoading();
-      if(Math.abs(idx-currentFrame)<=10)decode(idx);
-      kick();
-      worker();
+      blobs[idx]=b;state[idx]=2;
+      if(idx<=LOCK_FRAMES[2]){readyCount++;updateLoading()}
+      if(Math.abs(idx-currentFrame)<=14)queueDecode(idx);
+      fetchWorker();
     }).catch(function(){
       attempts[idx]++;
-      if(attempts[idx]>=3){
-        state[idx]=3;loadedCount++;
-        if(isCoarse(idx))coarseLoaded++;
-        updateLoading();
+      if(attempts[idx]>=4){
+        state[idx]=3;
+        if(idx<=LOCK_FRAMES[2]){readyCount++;updateLoading()}
       }else{
         state[idx]=0;
       }
-      setTimeout(worker,400);
+      setTimeout(fetchWorker,500);
     });
   }
-  /* Reduced motion gets the stacked list instead — no need to stream
-     229 frames it will never scrub. */
-  if(!reduced){for(var w=0;w<8;w++)worker();}
+  var decodeActive=0;
+  function queueDecode(i){
+    if(i<FRAME_MIN||i>FRAME_MAX||bitmaps[i]||decoding[i]||decodeFailed[i]||!blobs[i])return;
+    if(decodeQueue.indexOf(i)<0)decodeQueue.push(i);
+    pumpDecode();
+  }
+  function pumpDecode(){
+    while(decodeActive<3&&decodeQueue.length){
+      /* Nearest to the reader first. */
+      decodeQueue.sort(function(a,b){
+        return Math.abs(a-currentFrame)-Math.abs(b-currentFrame);
+      });
+      var i=decodeQueue.shift();
+      if(bitmaps[i]||decoding[i]||decodeFailed[i]||!blobs[i])continue;
+      decoding[i]=1;decodeActive++;
+      (function(idx){
+        function done(bm){
+          delete decoding[idx];delete decodeFailed[idx];decodeActive--;
+          bitmaps[idx]=bm;
+          if(Math.abs(idx-currentFrame)<=16)canvasDirty=true;
+          pumpDecode();
+        }
+        function viaImage(){
+          var img=new Image();
+          var url=URL.createObjectURL(blobs[idx]);
+          img.onload=function(){img._url=url;done(img)};
+          img.onerror=function(){
+            delete decoding[idx];decodeActive--;
+            decodeFailed[idx]=1;
+            URL.revokeObjectURL(url);pumpDecode();
+          };
+          img.src=url;
+        }
+        if(window.createImageBitmap){
+          createImageBitmap(blobs[idx]).then(done).catch(function(){decodeFailed[idx]=1;viaImage()});
+        }else{viaImage()}
+      })(i);
+    }
+  }
+  function ensureDecoded(centre){
+    decodeQueue=decodeQueue.filter(function(i){
+      return Math.abs(i-centre)<=20;
+    });
+    var i;
+    for(i=centre-4;i<=centre+4;i++)queueDecode(i);
+    for(i=1;i<=14;i++)queueDecode(centre+lastDir*i);
+    /* Cap decoded bitmaps (~5.8MB each): keep a window around
+       the reader, evict the rest. */
+    var keys=Object.keys(bitmaps);
+    if(keys.length>28){
+      keys.sort(function(a,b){
+        return Math.abs(+b-centre)-Math.abs(+a-centre);
+      });
+      for(var k=0;k<keys.length&&Object.keys(bitmaps).length>24;k++){
+        var idx=+keys[k];
+        if(Math.abs(idx-centre)<=2)continue;
+        var bm=bitmaps[idx];
+        if(bm.close)bm.close();
+        if(bm._url)URL.revokeObjectURL(bm._url);
+        delete bitmaps[idx];
+      }
+    }
+  }
 
-  /* Draw the frame at a fractional position. Outside the bedroom
-     flow this is the single nearest frame, as before. Inside the
-     bedroom growing-up / window pan (frames 135-215) the two
-     ADJACENT frames either side of the fractional position are
-     crossfaded, so the bed and room morph gradually and
-     continuously — every intermediate frame passes in order, at
-     a steady rate, with no jump cut and no sudden bed swap. At
-     an exact frame (the youngest-bedroom and sunny-window locks,
-     the oldest-room rest) a single sharp frame is drawn. While
-     frames are still streaming in, falls back to the nearest
-     decoded frame. Returns true when the exact frame(s) for this
-     position were drawn. */
+  /* ---------- Drawing: fractional crossfade everywhere ---------- */
   function drawBitmap(bm,alpha){
-    /* Cover-crop to the frame's aspect (16:9 on landscape, 4:3
-       taller framing on portrait phones), weighted slightly left
-       of centre so the whole bed incl. headboard and legs, the
-       sofa and the hallway logo/coats stay in view. Full frame
-       height is always shown; only the far sides are trimmed. */
     var sw=bm.width||1600,sh=bm.height||900;
     var target=canvas.width/canvas.height,srcAspect=sw/sh;
     var cw=sw,ch=sh,cx=0,cy=0;
@@ -717,518 +798,561 @@
     ctx.drawImage(bm,cx,cy,cw,ch,0,0,canvas.width,canvas.height);
     ctx.globalAlpha=1;
   }
+  /* Draws the exact fractional frame, crossfading its two
+     neighbouring frames. If that pair is not decoded yet, blends
+     the nearest decoded frames bracketing the position; if there
+     is no bracket, holds the last exact frame rather than
+     showing a wrong neighbour that would then jump. Returns
+     true when the exact pair was drawn. */
   function drawFrame(ff){
-    ff=Math.max(0,Math.min(FRAME_COUNT-1,ff));
-    var lo=Math.floor(ff),hi=Math.min(FRAME_COUNT-1,lo+1);
-    var frac=ff-lo;
-    var inFlow=lo>=FLOW_START&&lo<FLOW_END;
-    if(inFlow&&frac>0.01&&bitmaps[lo]&&bitmaps[hi]){
+    ff=Math.max(FRAME_MIN,Math.min(FRAME_MAX,ff));
+    var lo=Math.floor(ff),hi=Math.min(FRAME_MAX,lo+1),frac=ff-lo;
+    if(bitmaps[lo]&&(frac<0.004||bitmaps[hi])){
       drawBitmap(bitmaps[lo],1);
-      drawBitmap(bitmaps[hi],frac);
-      drawnFrame=ff;drawnIndex=Math.round(ff);
+      if(frac>=0.004)drawBitmap(bitmaps[hi],frac);
+      drawnFrame=ff;
+      if(!posterHidden&&poster){posterHidden=true;poster.style.visibility='hidden'}
       return true;
     }
-    var idx=Math.round(ff);
-    var bm=bitmaps[idx],exact=!!bm&&(!inFlow||frac<=0.01||idx===lo||idx===hi);
-    /* In the flow, the exact draw needs both adjacent frames;
-       until both are decoded, show the nearer one and report
-       inexact so the crossfade is redrawn when it arrives. */
-    if(inFlow&&frac>0.01&&!(bitmaps[lo]&&bitmaps[hi]))exact=false;
-    if(!bm){
-      for(var d=1;d<=12&&!bm;d++){bm=bitmaps[idx-d]||bitmaps[idx+d]}
+    queueDecode(lo);queueDecode(hi);
+    var blo=-1,bhi=-1,d;
+    for(d=0;d<=4;d++){if(bitmaps[lo-d]){blo=lo-d;break}}
+    for(d=0;d<=4;d++){if(bitmaps[hi+d]){bhi=hi+d;break}}
+    if(blo>=0&&bhi>=0&&bhi>blo){
+      var t=(ff-blo)/(bhi-blo);
+      drawBitmap(bitmaps[blo],1);
+      if(t>0.004)drawBitmap(bitmaps[bhi],t);
+      drawnFrame=ff;
+      if(!posterHidden&&poster){posterHidden=true;poster.style.visibility='hidden'}
+      /* A stable near bracket counts as drawn; decoding the
+         exact pair marks the canvas dirty again. */
+      return true;
     }
-    if(!bm)return false;
-    drawBitmap(bm,1);
-    drawnFrame=ff;drawnIndex=idx;
-    return exact;
+    /* No exact pair and no near bracket: hold the last exact
+       frame (or the poster at the very start) rather than
+       showing a wrong neighbour that would then jump. */
+    return drawnFrame!==-999;
   }
 
-  /* ================= Scene scroll lock =================
-     Scroll position is measured in scene units: an integer is a
-     locked scene (the snap sections guarantee the page settles
-     exactly there, one scene per swipe, never skipping). Between
-     integers the frame sequence interpolates linearly between the
-     two locked scene frames, tied directly to scroll position —
-     no smoothing chase, so the picture can never lag behind the
-     scroll, overshoot a lock, or bounce back after settling.
-     Each caption belongs to exactly one locked scene: it is fully
-     in only at its lock, fades out in the first stretch of the
-     transition away, and the next caption fades in only in the
-     last stretch before its scene locks. One scene, one caption. */
-  var LAST_SCENE=SCENE_FRAMES.length-1; /* 5: sunny window; 6 = info top */
-  /* Plain linear frame interpolation between neighbouring locks,
-     tied directly to scroll position: monotonic both ways, no
-     overshoot, bounce or jump cuts, and every stage passes in
-     order. No eased keypoint pacing — speeding the frames up and
-     stalling them inside a segment felt like surging and
-     sticking. The bedroom growth is slowed by its segment being
-     three screens of scroll (above), not by easing. */
-  function sceneFrameAt(pos){
-    if(pos<=0)return SCENE_FRAMES[0];
-    if(pos>=LAST_SCENE)return SCENE_FRAMES[LAST_SCENE];
-    if(pos>=4){
-      /* Growing up, then on to the window: one continuous linear
-         run through EVERY frame in order, no stage cuts. The
-         bedroom morph (youngest 135 -> oldest 180) occupies
-         pos 4.00-4.70, where the autoplay comes to rest on the
-         oldest room; the next scroll continues the same
-         continuous run through the pan (180 -> sunny window
-         215) over pos 4.70-5.00. Fractional positions crossfade
-         between adjacent frames (see drawFrame), so the bed
-         visibly morphs gradually rather than swapping. */
-      if(pos<=4.70)return lerp(FLOW_START,FLOW_OLDEST,(pos-4)/0.70);
-      return lerp(FLOW_OLDEST,FLOW_END,(pos-4.70)/0.30);
-    }
-    var i=Math.floor(pos);
-    return lerp(SCENE_FRAMES[i],SCENE_FRAMES[i+1],pos-i);
+  /* ---------- Controller: one owner of scroll position ---------- */
+  var mode='locked'; /* locked | scrub | settle | auto | info */
+  var displayPos=0,targetPos=0;
+  var velocity=0,lastScrollY=window.scrollY||0,lastScrollAt=0;
+  var touching=false,gestureStartPos=0,gestureStartAt=0,gestureActive=false;
+  var scrollbarHeld=false,userInputSeen=false,loadAt=performance.now();
+  var intentDir=0,intentCount=0,intentAt=0,tweenGraceUntil=0;
+  var tween=null,dwellUntil=0;
+  var bedroomArmed=true,bedroomDone=false;
+  var expectedY=null;
+  var lastT=performance.now();
+
+  function setMode(m){
+    mode=m;
+    if(m==='locked'||m==='info'){gestureActive=false;intentCount=0}
+    journey.setAttribute('data-mode',m);
   }
-  /* Caption/intro opacity from distance to its lock point. */
-  /* A caption is fully out by 0.13 past its lock and the next only
-     starts in at 0.87 towards its lock, leaving a dead zone with
-     no caption at all mid-transition — the two can never overlap
-     or ghost through each other. */
-  function lockOpacity(pos,scene){
-    var d=Math.abs(pos-scene);
-    return 1-smoother(fade(d,0.03,0.13));
+  function beginGesture(){
+    if(gestureActive)return;
+    gestureActive=true;
+    gestureStartPos=(mode==='locked')?displayPos:targetPos;
+    gestureStartAt=performance.now();
+  }
+  function startTween(to,dur,ease,kind,onDone){
+    /* Start from the actual scroll position, never from the
+       smoothed display position: writing scroll from the display
+       position would jump the page backwards by the smoothing lag. */
+    tween={from:targetPos,to:to,start:performance.now(),
+           dur:Math.max(1,dur),ease:ease,kind:kind,onDone:onDone||null};
+    setMode(kind==='auto'?'auto':'settle');
+  }
+  function cancelTween(toScrub){
+    if(!tween)return;
+    tween=null;expectedY=null;
+    if(toScrub)setMode('scrub');
+  }
+  function settleTo(lockPos){
+    var fromPos=targetPos;
+    var dist=Math.abs(lockPos-targetPos);
+    if(dist<0.004){
+      displayPos=targetPos=lockPos;
+      expectedY=scrollYForPos(lockPos);
+      window.scrollTo(0,expectedY);
+      setMode(lockPos>=6?'info':'locked');
+      maybeAutoplay(lockPos,fromPos);
+      return;
+    }
+    var dur=Math.min(950,Math.max(460,460+650*dist));
+    startTween(lockPos,dur,easeInOutCubic,'settle',function(){
+      setMode(lockPos>=6?'info':'locked');
+      maybeAutoplay(lockPos,fromPos);
+    });
+  }
+  function maybeAutoplay(lockPos,fromPos){
+    if(reduced||bedroomDone||!bedroomArmed)return;
+    if(lockPos!==4||fromPos>3.98)return;
+    bedroomArmed=false;
+    dwellUntil=performance.now()+1400;
+    setMode('auto');
+    journey.setAttribute('data-bedroom','youngest');
+  }
+  function startGrow(fromPos){
+    bedroomArmed=false;
+    var remain=Math.max(0,4.7-fromPos);
+    var dur=Math.max(1400,6800*(remain/0.7));
+    journey.setAttribute('data-bedroom','autoplaying');
+    startTween(4.7,dur,gentleEase,'auto',function(){
+      bedroomDone=true;
+      journey.setAttribute('data-bedroom','oldest');
+      setMode('locked');
+    });
+  }
+  function chooseSettleLock(pos){
+    /* Direction comes from how far this gesture actually moved
+       the reader, not from a decayed velocity sample. A clear
+       move (>=0.22 scene) continues to the next lock that way,
+       so settling never reverses a deliberate scroll; a small
+       nudge returns to the nearest lock. */
+    var disp=pos-gestureStartPos,i;
+    for(i=0;i<LOCK_POS.length;i++){
+      if(Math.abs(LOCK_POS[i]-pos)<=0.03)return LOCK_POS[i];
+    }
+    if(disp>0.22){
+      for(i=0;i<LOCK_POS.length;i++)if(LOCK_POS[i]>=pos-0.02)return LOCK_POS[i];
+      return 6;
+    }
+    if(disp<-0.22){
+      for(i=LOCK_POS.length-1;i>=0;i--)if(LOCK_POS[i]<=pos+0.02)return LOCK_POS[i];
+      return 0;
+    }
+    var best=LOCK_POS[0],bd=1e9;
+    for(i=0;i<LOCK_POS.length;i++){
+      var d=Math.abs(LOCK_POS[i]-pos);
+      if(d<bd){bd=d;best=LOCK_POS[i]}
+    }
+    return best;
+  }
+  function onGestureEnd(){
+    if(reduced||mode!=='scrub')return;
+    var pos=targetPos;
+    if(pos>6.02){setMode('info');return}
+    if(pos<-0.02){settleTo(0);return}
+    /* Bedroom arrival from above, overshooting the youngest
+       lock: grow up from exactly where the reader landed.
+       Never scroll backwards to restart it. */
+    if(bedroomArmed&&!bedroomDone&&(pos-gestureStartPos)>0.1&&
+       gestureStartPos<=4.05&&pos>4.04&&pos<4.62){
+      dwellUntil=0;
+      startGrow(pos);
+      return;
+    }
+    settleTo(chooseSettleLock(pos));
   }
 
-  /* Cached geometry: measured on resize only, so the per-frame loop
-     never reads layout. Scene height comes from the snap sections
-     themselves (100svh), so scene units match the snap points
-     exactly. Canvas backing store is devicePixelRatio-aware (capped
-     at the frames' native 1600px, so draws stay crisp). */
-  var geo={top:0,sceneH:1,vw:1,vh:1,locks:[0],infoAt:1,frameH:1};
-  var measuredW=0;
-  var sceneEl=document.querySelector('.scene');
-  var sceneEls=[].slice.call(document.querySelectorAll('.scene'));
-  function measure(force){
-    /* Phones resize the viewport as browser chrome shows/hides while
-       scrolling. Re-measuring then would shift the scene mapping and
-       make the picture jump, so geometry is locked: only a width
-       change (rotation / real resize) re-measures. */
-    if(!force&&measuredW&&Math.abs(window.innerWidth-measuredW)<2)return;
-    measuredW=window.innerWidth;
-    var rect=journey.getBoundingClientRect();
-    geo.top=rect.top+(window.scrollY||window.pageYOffset||0);
-    geo.vw=window.innerWidth;geo.vh=window.innerHeight;
-    geo.sceneH=(sceneEl&&sceneEl.offsetHeight)||geo.vh;
-    /* Lock offsets in journey coordinates: segment lengths vary
-       (the bedroom growth segments are taller), so scene position
-       is interpolated piecewise between the real lock offsets. */
-    geo.locks=sceneEls.map(function(el){return el.offsetTop});
-    geo.infoAt=journey.offsetHeight;
-    var fw=frame.clientWidth||geo.vw;
-    var fh=frame.clientHeight||Math.round(fw*9/16);
-    geo.frameH=fh;
-    var scale=Math.min(window.devicePixelRatio||1,3);
-    var bw=Math.min(Math.round(fw*scale),1600);
-    var bh=Math.round(bw*fh/fw);
-    if(canvas.width!==bw||canvas.height!==bh){
-      canvas.width=bw;canvas.height=bh;
-      ctx.imageSmoothingEnabled=true;
-      ctx.imageSmoothingQuality='high';
-      canvasDirty=true;
-    }
-  }
-  function scenePos(){
-    var y=(window.scrollY||window.pageYOffset||0)-geo.top;
-    var locks=geo.locks;
-    if(y<=locks[0])return y/geo.sceneH;
-    for(var i=0;i<locks.length;i++){
-      var next=(i+1<locks.length)?locks[i+1]:geo.infoAt;
-      if(y<next)return i+(y-locks[i])/(next-locks[i]);
-    }
-    return locks.length+(y-geo.infoAt)/geo.sceneH;
-  }
-  function posToScrollY(pos){
-    var locks=geo.locks;
-    if(pos<=0)return geo.top+pos*geo.sceneH;
-    if(pos>=locks.length)return geo.top+geo.infoAt+(pos-locks.length)*geo.sceneH;
-    var i=Math.floor(pos);
-    var next=(i+1<locks.length)?locks[i+1]:geo.infoAt;
-    return geo.top+locks[i]+(pos-i)*(next-locks[i]);
-  }
-
-  /* Style writes only when the value actually changes (quantised),
-     so a locked, settled scene costs nothing per frame. */
-  var last={};
+  /* ---------- Rendering (pure function of displayPos) ---------- */
+  var lastStyle={};
   function setOpacity(el,key,o){
-    var q=Math.round(o*100)/100;
-    if(last[key]===q)return;
-    last[key]=q;
+    var q=Math.round(o*1000)/1000;
+    if(lastStyle[key]===q)return;
+    lastStyle[key]=q;
     el.style.opacity=q;
-    el.style.visibility=q>0.02?'visible':'hidden';
+    el.style.visibility=q>0.015?'visible':'hidden';
   }
   function setTransform(el,key,t){
-    if(last[key]===t)return;
-    last[key]=t;
+    if(lastStyle[key]===t)return;
+    lastStyle[key]=t;
     el.style.transform=t;
   }
-
-  var rafId=null,lastScrollAt=0,lastSy=window.scrollY||0,activeDot=-1;
-  var snapOff=false;
-  function setSnap(off){
-    if(reduced)off=true;
-    if(snapOff===off)return;
-    snapOff=off;
-    document.documentElement.classList.toggle('snap-off',off);
-  }
-
-  /* ================= Bedroom autoplay =================
-     When the bedroom lock (scene 4, the younger pastel room)
-     arrives from above and settles, the room grows up on its
-     own: arrival first locks and dwells clearly on the
-     YOUNGEST pastel bedroom (teddy, drawings, rainbow bedding)
-     briefly, then the page slowly scrolls itself through the
-     tall bedroom segment in ONE continuous steady flow — every
-     intermediate morph frame in order, crossfaded between
-     neighbours, with no stage dwells, no cuts and no sudden
-     bed swap — so the bed and room visibly grow up gradually
-     (mid, older, oldest) with no extra scroll needed from the
-     reader. The held bubble lifts higher as the oldest room
-     arrives, covering the soft bottom band. It then rests on
-     the oldest
-     bedroom; the next scroll down continues to the sunny
-     window, and scrolling up heads back to the living room.
-     Any scroll input during the autoplay cancels it at once
-     and the reader's own scroll takes over from wherever the
-     room has reached. Re-entering the bedroom from above
-     replays it; arriving from below (up from the window) meets
-     the oldest room first and never replays it backwards.
-     Reduced motion never autoplays (stacked list instead).
-     Snap is held off while autoplaying/resting in the bedroom
-     segment so mandatory snap can never yank the page back to
-     a lock mid-growth; it re-engages near the window or the
-     living room so those locks still catch. */
-  var bedroomArmed=false;   /* seen above the bedroom, may autoplay */
-  var bedroomAuto=null;     /* {start,raf,keys} while autoplaying */
-  var bedroomHold=false;    /* resting on the oldest bedroom */
-  var bedroomFree=false;    /* snap held off around the bedroom */
-  var autoExpectedY=null;
-  var bedroomState='';
-  function setBedroomState(s){
-    if(bedroomState===s)return;
-    bedroomState=s;
-    journey.setAttribute('data-bedroom',s);
-  }
-  /* Timeline: [ms, scene position]. Dwell on the youngest room
-     (4.00), then ONE continuous steady flow to the oldest room
-     (4.70, bubble fully lifted and still fully opaque), then
-     rest there. No intermediate stage keys: stopping or easing
-     at each stage is what made the beds feel like separate
-     pictures instead of one room growing up. */
-  function autoPosAt(keys,t){
-    if(t<=keys[0][0])return keys[0][1];
-    for(var i=1;i<keys.length;i++){
-      if(t<keys[i][0]){
-        var t0=keys[i-1][0],p0=keys[i-1][1];
-        var t1=keys[i][0],p1=keys[i][1];
-        var u=clamp((t-t0)/(t1-t0));
-        /* Mostly linear, so frames pass at a steady rate, with
-           only a gentle ease at the very start and end of the
-           flow — never a surge, stall or stage stop. */
-        return lerp(p0,p1,0.72*u+0.28*smoother(u));
-      }
-    }
-    return keys[keys.length-1][1];
-  }
-  function startBedroomAuto(pos){
-    if(reduced||bedroomAuto)return;
-    /* Always FROM the youngest bedroom: whatever point in the
-       bedroom segment the arrival settled at (a strong swipe can
-       overshoot the lock into the mid/older room), first reset
-       to exactly the youngest lock (pos 4, the pastel room with
-       teddy, drawings and rainbow bedding) and dwell there
-       clearly before any growing begins. The room then flows
-       continuously mid -> older -> oldest, never starting
-       part-way through and never skipping the youngest room. */
-    bedroomArmed=false;
-    bedroomHold=false;
-    bedroomFree=true;
-    /* 1.8s dwell on the youngest room, 6.8s of continuous flow
-       through all 46 morph frames to the oldest room (slower
-       than the original sequence, so each change is visible),
-       then rest on the oldest room. */
-    bedroomAuto={start:performance.now(),raf:null,keys:[
-      [0,4],[1800,4],
-      [8600,4.70],[9400,4.70]
-    ]};
-    setBedroomState('youngest');
-    setSnap(true);
-    autoExpectedY=posToScrollY(4);
-    window.scrollTo(0,autoExpectedY);
-    render();
-    autoTick();
-  }
-  function autoTick(){
-    if(!bedroomAuto)return;
-    var t=performance.now()-bedroomAuto.start;
-    if(t>=1800)setBedroomState('autoplaying');
-    autoExpectedY=posToScrollY(autoPosAt(bedroomAuto.keys,t));
-    window.scrollTo(0,autoExpectedY);
-    lastScrollAt=performance.now();
-    kick();
-    if(t>=9400){
-      bedroomAuto=null;
-      autoExpectedY=null;
-      bedroomHold=true;
-      setBedroomState('oldest');
-      render();
-    }else{
-      bedroomAuto.raf=requestAnimationFrame(autoTick);
-    }
-  }
-  function cancelBedroomAuto(){
-    if(!bedroomAuto)return;
-    if(bedroomAuto.raf)cancelAnimationFrame(bedroomAuto.raf);
-    bedroomAuto=null;
-    autoExpectedY=null;
-    bedroomFree=true; /* reader's scroll now leads; snap stays off
-                         until near the window/living locks */
-    setBedroomState('cancelled');
-  }
-  /* Called on settle: arrival in the bedroom from above (the
-     living room) starts the grow-up FROM the youngest room.
-     The arrival window is deliberately wide: if a strong swipe
-     overshoots the youngest lock and settles in the mid/older
-     room, startBedroomAuto still resets to the youngest room
-     and dwells there first, so the youngest bedroom is never
-     skipped and the growth never starts part-way through.
-     Re-entering from the living room re-arms this every time
-     (see render), so it always resets to youngest first.
-     Arriving from below (up from the window) never arms it. */
-  function maybeStartBedroomAuto(){
-    if(reduced||bedroomAuto||touching||!bedroomArmed)return false;
-    var pos=scenePos();
-    if(pos>=3.95&&pos<4.88){
-      startBedroomAuto(pos);
-      return true;
-    }
-    return false;
-  }
-
+  var activeDot=-1,lastRenderedPos=null;
   function render(){
-    var pos=scenePos();
-    /* Bedroom autoplay bookkeeping: arm only from above the
-       bedroom; scrolling on into the growth by hand, or being
-       on the window side, disarms it, so it can never hijack a
-       manual scroll or replay backwards from below. */
-    if(pos<3.8)bedroomArmed=true;
-    /* Do NOT disarm just for passing into the mid/older room:
-       an overshooting swipe from the living room must still be
-       caught on settle and reset to the youngest bedroom.
-       Only reaching the sunny window (or the autoplay starting,
-       or the reader cancelling it) disarms the reset. */
-    else if(pos>=4.88&&!bedroomAuto)bedroomArmed=false;
-    if(bedroomFree&&(pos<=3.12||pos>=4.9))bedroomFree=false;
-    if(bedroomHold&&(pos<3.9||pos>4.9)){
-      bedroomHold=false;
-      setBedroomState('idle');
-    }
-    /* Snap release/re-engage: released once the info section has
-       locked at the top (handled on settle) or the reader is deep
-       in the info text; re-engaged halfway back to the window
-       scene so the return swipe locks onto it, never bouncing
-       back into the info. Also held off through the bedroom
-       autoplay/rest so snap never pulls the growing room back
-       to a lock; re-engages near the window (pos 4.9) or the
-       living room (pos 3.12) so those locks still catch. */
-    if(pos>LAST_SCENE+1.04)setSnap(true);
-    else if((bedroomAuto||bedroomFree)&&pos>3.12&&pos<4.9)setSnap(true);
-    else if(pos<LAST_SCENE+0.98)setSnap(false);
-
-    setTransform(progressBar,'bar',
-      'scaleX('+(Math.round(clamp(pos/LAST_SCENE)*1000)/1000)+')');
-
-    /* Frame for this exact scroll position. In the bedroom flow
-       this is fractional and crossfades between adjacent frames
-       so the room morphs continuously; elsewhere the single
-       nearest frame is drawn. */
-    currentFrame=sceneFrameAt(pos);
-    var lockIdx=Math.round(pos);
-    var distToLock=Math.abs(pos-lockIdx);
-    /* Settled on a lock: pin to that scene's exact sharp frame, so
-       the held picture is never a neighbouring mid-morph frame. */
-    if(distToLock<=0.02&&lockIdx>=0&&lockIdx<=LAST_SCENE){
-      currentFrame=SCENE_FRAMES[lockIdx];
-    }
-    ensureWindow(Math.round(currentFrame));
-    var nearest=Math.round(currentFrame);
-    /* Redraw on a new nearest frame, on any fractional move
-       inside the bedroom flow (the crossfade), or when a frame
-       the exact draw was waiting for has been decoded. */
-    var flowMove=currentFrame>=FLOW_START&&currentFrame<FLOW_END
-      &&Math.abs(currentFrame-drawnFrame)>0.01;
-    if(flowMove||nearest!==drawnIndex
-       ||(canvasDirty&&(bitmaps[nearest]
-          ||bitmaps[Math.floor(currentFrame)]))){
+    var pos=displayPos;
+    if(pos===lastRenderedPos&&!canvasDirty)return;
+    lastRenderedPos=pos;
+    currentFrame=frameAtPos(pos);
+    ensureDecoded(Math.round(currentFrame));
+    if(canvasDirty||Math.abs(currentFrame-drawnFrame)>0.002){
       canvasDirty=!drawFrame(currentFrame);
     }
-
-    /* The frame itself never moves, pans or rescales: the whole
-       scene stays put and only the picture inside it walks. */
-
+    setTransform(progressBar,'bar',
+      'scaleX('+(Math.round(clamp(pos/LAST_SCENE)*1000)/1000)+')');
     var introO=pos<=0?1:lockOpacity(pos,0);
     setOpacity(intro,'intro',introO);
-    /* First bubble centred on the house on every screen. */
     setTransform(intro,'introT','translate(-50%,calc(-50% + '
       +((1-introO)*(reduced?0:-26)).toFixed(1)+'px))');
-
     var chromeO=smoother(fade(pos,0.8,0.98))
       *(1-smoother(fade(pos,LAST_SCENE+0.05,LAST_SCENE+0.35)));
     setOpacity(brand,'brand',chromeO);
     setOpacity(dotsWrap,'dots',chromeO);
-
-    /* Exactly one caption at a time, enforced here as well as by
-       the fade windows: work out every caption's opacity, then
-       only the single strongest is shown and all others are
-       forced fully out (visibility hidden), so double/ghost text
-       is impossible at any scroll position. The bedroom bubble
-       (data-hold-end) stays up while the room grows, then is
-       fully out by 4.88, as the window scene cuts in and its
-       bubble starts in at 4.87 (winner rule prevents overlap). */
     var capO=captions.map(function(cap){
       var scene=+cap.getAttribute('data-scene');
-      var holdEnd=parseFloat(cap.getAttribute('data-hold-end'));
-      return (holdEnd&&pos>scene)
-        ? 1-smoother(fade(pos,holdEnd-0.15,holdEnd))
-        : lockOpacity(pos,scene);
+      if(scene===4&&pos>4){
+        /* Bedroom bubble stays up while the room grows, fully
+           out by 4.82; the window bubble only starts at 4.87. */
+        return 1-smoother(fade(pos,4.70,4.82));
+      }
+      return lockOpacity(pos,scene);
     });
-    var capWinner=-1,capBest=0.02;
-    capO.forEach(function(o,i){if(o>capBest){capBest=o;capWinner=i}});
+    var winner=-1,best=0.015;
+    capO.forEach(function(o,i){if(o>best){best=o;winner=i}});
     captions.forEach(function(cap,i){
-      var o=(i===capWinner)?capO[i]:0;
+      var o=(i===winner)?capO[i]:0;
       setOpacity(cap,'cap'+i,o);
-      /* Oldest bedroom only: as the growing-up segment reaches
-         its final stage, lift this bubble a bit higher over the
-         scene so it covers the soft/blurry band along the bottom
-         of that frame, matching the raised sunny-window bubble.
-         Earlier bedroom stages keep the lower position, so the
-         whole bed stays visible above the bubble there. */
       var lift=0;
       if(+cap.getAttribute('data-scene')===4){
         lift=smoother(fade(pos,4.45,4.62))
-          *Math.max(34,Math.min(64,geo.frameH*0.10));
+          *Math.max(34,Math.min(64,(frameEl.clientHeight||600)*0.10));
       }
       setTransform(cap,'capT'+i,'translate(-50%,'
         +(((1-o)*(reduced?0:6))-lift).toFixed(1)+'px)');
     });
     var active=Math.max(0,Math.min(LAST_SCENE,Math.round(pos)));
-    if(pos>4&&pos<4.88)active=4; /* still the bedroom while it grows */
+    if(pos>4&&pos<4.88)active=4;
     if(active!==activeDot){
       activeDot=active;
       dots.forEach(function(dot,i){dot.classList.toggle('on',i===active)});
     }
   }
 
-  function loop(){
-    rafId=null;
+  /* ---------- Main loop ---------- */
+  function loop(now){
+    requestAnimationFrame(loop);
+    var dt=Math.min(0.05,Math.max(0.001,(now-lastT)/1000));
+    lastT=now;
+    if(reduced)return;
     var sy=window.scrollY||window.pageYOffset||0;
-    if(sy>lastSy+1)lastDir=1;
-    else if(sy<lastSy-1)lastDir=-1;
-    lastSy=sy;
-    render();
-    if(performance.now()-lastScrollAt<220){
-      rafId=requestAnimationFrame(loop);
+    if(displayPos<3.8&&mode!=='auto'){bedroomArmed=true;bedroomDone=false}
+    if(pendingMeasure&&(mode==='locked'||mode==='info'))onResize();
+    if(tween){
+      var u=clamp((now-tween.start)/tween.dur);
+      var tweenPos=lerp(tween.from,tween.to,tween.ease(u));
+      targetPos=tweenPos;
+      /* Display converges on the tween with the same critically
+         damped filter, so any scrub lag melts away during the
+         settle instead of snapping at either end. */
+      displayPos+=(tweenPos-displayPos)*(1-Math.exp(-dt/0.05));
+      if(u>=1)displayPos=tween.to;
+      expectedY=scrollYForPos(tweenPos);
+      if(Math.abs(sy-expectedY)>0.5)window.scrollTo(0,expectedY);
+      velocity=0;lastScrollY=expectedY;lastScrollAt=now;
+      if(u>=1){
+        var done=tween.onDone;
+        displayPos=targetPos=tween.to;
+        tween=null;expectedY=null;
+        render();
+        if(done)done();
+        return;
+      }
+      render();
+      return;
     }
-  }
-  function kick(){if(rafId===null)rafId=requestAnimationFrame(loop)}
+    if(mode==='auto'&&dwellUntil){
+      /* Dwelling on the youngest bedroom before growing up.
+         Any external scroll (scrollbar, keyboard, find-in-page)
+         cancels the dwell instead of being yanked back. */
+      if(Math.abs(posFromScroll()-4)>0.03||scrollbarHeld){
+        dwellUntil=0;bedroomArmed=false;
+        journey.setAttribute('data-bedroom','cancelled');
+        setMode('scrub');
+        gestureActive=true;gestureStartPos=posFromScroll();
+        gestureStartAt=now;
+      }else if(now>=dwellUntil){dwellUntil=0;startGrow(displayPos)}
+      render();
+      return;
+    }
 
-  /* On settle: draw the exact locked frame, and if the info section
-     has just locked at the top, release snap so the info text
-     scrolls freely from there. */
-  var settleTimer=null,touching=false;
-  window.addEventListener('touchstart',function(){touching=true},{passive:true});
-  window.addEventListener('touchend',function(){
-    touching=false;
-    if(settleTimer)clearTimeout(settleTimer);
-    settleTimer=setTimeout(onSettle,180);
-  },{passive:true});
-  function onSettle(){
-    render();
-    /* Bedroom lock arrived from above and settled: grow the
-       room up automatically, no further scroll needed. */
-    if(maybeStartBedroomAuto())return;
-    var pos=scenePos();
-    if(!snapOff&&pos>LAST_SCENE+0.96&&pos<LAST_SCENE+1.04){setSnap(true);return}
-    /* Belt and braces: if a scroll comes to rest between locks
-       (e.g. returning from the info section, where snap was
-       released), ease to the nearest lock so a scene and its
-       caption are never left half-shown. Never while a finger is
-       down, never inside the free-scrolling info text. */
-    if(touching||reduced)return;
-    if(pos>-0.5&&pos<LAST_SCENE+1){
-      var lock=Math.round(pos);
-      var dist=Math.abs(pos-lock);
-      /* Inside the continuous bedroom-growing segment there is no
-         settle target at all: never pull the reader to a lock or
-         an intermediate stage from there — scrolling through it
-         moves smoothly and continuously, and only the six scene
-         locks stop the scroll. */
-      if(pos>4.05&&pos<4.95)return;
-      /* Leaving the bedroom upwards: settle on the living room,
-         never pull back down to the younger bedroom lock (which
-         would replay the grow-up against the reader's intent). */
-      if(lock===4&&lastDir<0&&bedroomFree)lock=3;
-      if(dist>0.03){
-        window.scrollTo({top:posToScrollY(lock),behavior:'smooth'});
+    if(now-lastScrollAt>50)velocity*=Math.exp(-dt/0.10);
+    var rawPos=posFromScroll();
+    if(mode==='info'){
+      targetPos=rawPos;
+      displayPos=Math.min(rawPos,6);
+      if(rawPos>6.2&&!touching&&!scrollbarHeld)gestureActive=false;
+      if(rawPos<5.95&&gestureActive&&(rawPos-gestureStartPos)<-0.03&&
+         !touching&&!scrollbarHeld&&
+         now-lastScrollAt>140&&Math.abs(velocity)<0.25){
+        setMode('scrub');
+        /* Returning from info: settle to the window, never
+           back down to info on nearest-lock logic. */
+        if(rawPos>=4.95)settleTo(5);
+        else onGestureEnd();
+      }
+      render();
+      return;
+    }
+    if(mode==='locked'){
+      if(Math.abs(sy-scrollYForPos(displayPos))>2){
+        if(!userInputSeen&&now-loadAt<1500){
+          /* Late browser scroll restoration, not a gesture:
+             adopt the restored position and settle from there. */
+          displayPos=targetPos=Math.max(0,Math.min(6,posFromScroll()));
+          gestureStartPos=displayPos;gestureActive=true;
+          setMode('scrub');
+          velocity=0;lastScrollAt=now-200;
+        }else{
+          setMode('scrub');
+          beginGesture();
+        }
+      }else{
+        render();
+        return;
       }
     }
-  }
-  window.addEventListener('scroll',function(){
-    /* A scroll the autoplay did not make (scrollbar drag, native
-       momentum) cancels it and the reader's scroll takes over. */
-    if(bedroomAuto&&autoExpectedY!==null&&
-       Math.abs((window.scrollY||0)-autoExpectedY)>40){
-      cancelBedroomAuto();
+    /* Scrubbing: display follows the reader through a
+       critically-damped filter (no overshoot, ever), with the
+       lag capped so it can never feel detached or run backwards
+       after a reversal. */
+    targetPos=rawPos;
+    var diff=targetPos-displayPos;
+    var k=1-Math.exp(-dt/0.055);
+    displayPos+=diff*k;
+    if(Math.abs(targetPos-displayPos)>0.18){
+      displayPos=targetPos-Math.sign(targetPos-displayPos)*0.18;
     }
-    lastScrollAt=performance.now();
-    kick();
-    if(settleTimer)clearTimeout(settleTimer);
-    settleTimer=setTimeout(onSettle,150);
-  },{passive:true});
-  /* Any scroll intent during the bedroom autoplay cancels it
-     immediately — touch/pointer (except the music button), wheel
-     or scroll keys — and the reader's own scroll then leads:
-     down to the sunny window, up back to the living room. */
-  window.addEventListener('pointerdown',function(e){
-    if(!bedroomAuto)return;
-    var btn=document.getElementById('music-btn');
-    if(btn&&(e.target===btn||btn.contains(e.target)))return;
-    cancelBedroomAuto();
-  },{passive:true});
-  window.addEventListener('wheel',function(){
-    if(bedroomAuto)cancelBedroomAuto();
-  },{passive:true});
-  window.addEventListener('keydown',function(e){
-    if(!bedroomAuto)return;
-    if(['ArrowDown','ArrowUp','PageDown','PageUp',' ','Home','End']
-       .indexOf(e.key)>=0)cancelBedroomAuto();
-  });
-  if('onscrollend' in window){
-    window.addEventListener('scrollend',onSettle,{passive:true});
+    if(Math.abs(targetPos-displayPos)<0.0008)displayPos=targetPos;
+    if(!touching&&!scrollbarHeld&&now-lastScrollAt>140&&Math.abs(velocity)<0.25){
+      onGestureEnd();
+    }
+    render();
   }
-  window.addEventListener('resize',function(){measure(false);kick()});
+
+  /* ---------- Input: any scroll intent cancels a tween ---------- */
+  function userScrollIntent(kind){
+    if(reduced)return;
+    if(tween&&(kind!=='tap')){
+      var wasAuto=tween.kind==='auto';
+      cancelTween(true);
+      if(wasAuto){bedroomArmed=false;journey.setAttribute('data-bedroom','cancelled')}
+      /* Fresh gesture from the cancellation point, so a reversal
+         after cancelling never settles forwards on stale
+         displacement from the original swipe. */
+      gestureActive=true;gestureStartPos=targetPos;
+      gestureStartAt=performance.now();
+    }else if(mode==='auto'&&dwellUntil&&kind!=='tap'){
+      dwellUntil=0;bedroomArmed=false;
+      journey.setAttribute('data-bedroom','cancelled');
+      setMode('scrub');
+      gestureActive=true;gestureStartPos=targetPos;
+      gestureStartAt=performance.now();
+    }
+  }
+  var touchStartY=0,touchMoved=false;
+  function onMusicBtn(e){
+    var btn=document.getElementById('music-btn');
+    return btn&&(e.target===btn||btn.contains(e.target));
+  }
+  window.addEventListener('touchstart',function(e){
+    userInputSeen=true;
+    if(onMusicBtn(e))return;
+    touching=true;touchMoved=false;
+    touchStartY=e.touches&&e.touches[0]?e.touches[0].clientY:0;
+    beginGesture();
+    if(tween&&tween.kind==='settle')userScrollIntent('touch');
+  },{passive:true});
+  window.addEventListener('touchmove',function(e){
+    var y=e.touches&&e.touches[0]?e.touches[0].clientY:touchStartY;
+    if(Math.abs(y-touchStartY)>8&&!touchMoved){
+      touchMoved=true;
+      userScrollIntent('touch');
+    }
+  },{passive:true});
+  window.addEventListener('touchend',function(){
+    touching=false;lastScrollAt=performance.now();
+  },{passive:true});
+  window.addEventListener('touchcancel',function(){
+    touching=false;lastScrollAt=performance.now();
+  },{passive:true});
+  window.addEventListener('wheel',function(e){
+    userInputSeen=true;
+    beginGesture();
+    if(!noteIntent(e.deltaY>0?1:(e.deltaY<0?-1:0))){
+      userScrollIntent('wheel');
+    }
+  },{passive:true});
+  function noteIntent(dir){
+    if(!dir)return false;
+    var now=performance.now();
+    if(dir===intentDir&&now-intentAt<2500)intentCount++;
+    else{intentDir=dir;intentCount=1}
+    intentAt=now;
+    if(intentCount>=4&&mode==='locked'){
+      intentCount=0;
+      var idx=LOCK_POS.indexOf(displayPos);
+      if(idx>=0){
+        var to=LOCK_POS[Math.max(0,Math.min(LOCK_POS.length-1,idx+dir))];
+        gestureStartPos=displayPos;gestureActive=true;
+        /* The native wheel/key scrolling that triggered this
+           must not be mistaken for an external jump. */
+        tweenGraceUntil=performance.now()+450;
+        settleTo(to);
+        return true;
+      }
+    }
+    return false;
+  }
+  window.addEventListener('keydown',function(e){
+    if(e.key===' '&&onMusicBtn(e))return;
+    if(['ArrowDown','ArrowUp','PageDown','PageUp',' ','Home','End']
+       .indexOf(e.key)>=0){
+      userInputSeen=true;
+      beginGesture();
+      if(!noteIntent(['ArrowDown','PageDown',' ','End'].indexOf(e.key)>=0?1:-1)){
+        userScrollIntent('key');
+      }
+    }
+  });
+  window.addEventListener('pointerdown',function(e){
+    userInputSeen=true;
+    if(onMusicBtn(e))return;
+    /* Scrollbar drag: press at the far right edge. */
+    if(e.clientX>=document.documentElement.clientWidth-18){
+      scrollbarHeld=true;
+      beginGesture();
+      userScrollIntent('scrollbar');
+    }
+  },{passive:true});
+  window.addEventListener('pointerup',function(){
+    if(scrollbarHeld){scrollbarHeld=false;lastScrollAt=performance.now()}
+  },{passive:true});
+  window.addEventListener('pointercancel',function(){
+    scrollbarHeld=false;lastScrollAt=performance.now();
+  },{passive:true});
+  window.addEventListener('blur',function(){
+    scrollbarHeld=false;touching=false;
+    lastScrollAt=performance.now();
+  });
+  window.addEventListener('scroll',function(){
+    var now=performance.now();
+    var sy=window.scrollY||window.pageYOffset||0;
+    var dt=Math.max(1,now-lastScrollAt)/1000;
+    if(!tween){
+      var v=(posFromScroll()-targetPos)/dt;
+      velocity=velocity*0.65+v*0.35;
+      if(sy>lastScrollY+1)lastDir=1;
+      else if(sy<lastScrollY-1)lastDir=-1;
+    }else if(expectedY!==null&&Math.abs(sy-expectedY)>64&&now>tweenGraceUntil){
+      /* Scrollbar drag / external jump during a tween. */
+      userScrollIntent('scrollbar');
+    }
+    lastScrollY=sy;
+    if(!tween)lastScrollAt=now;
+  },{passive:true});
+
+  /* Nav anchors go straight to the info; controller stands down. */
+  [].slice.call(document.querySelectorAll('nav a[href^="#"]')).forEach(function(a){
+    a.addEventListener('click',function(){
+      cancelTween(false);
+      dwellUntil=0;
+      setMode('info');
+    });
+  });
+
+  /* ---------- Resize: preserve the picture, never shift it ---------- */
+  function onResize(){
+    if(reduced){measure();return}
+    /* Preserve what the reader is actually looking at: the
+       tween position during a tween, the real scroll position
+       during a scrub, the offset into the info text in info.
+       Never scroll back to the smoothed display position. */
+    var wasInfo=mode==='info';
+    var infoOffset=wasInfo?(window.scrollY||0)-(geo.top+geo.infoAt):0;
+    var keepPos=(mode==='locked')?displayPos
+      :(mode==='scrub'?posFromScroll():targetPos);
+    measure();
+    pendingMeasure=false;
+    if(wasInfo){
+      window.scrollTo(0,geo.top+geo.infoAt+infoOffset);
+    }else if(keepPos<=6){
+      expectedY=scrollYForPos(keepPos);
+      window.scrollTo(0,expectedY);
+      targetPos=keepPos;
+      if(mode==='locked')displayPos=keepPos;
+    }
+    canvasDirty=true;
+    render();
+  }
+  window.addEventListener('resize',onResize);
   window.addEventListener('orientationchange',function(){
-    setTimeout(function(){measure(true);kick()},60);
+    setTimeout(onResize,80);
+    setTimeout(onResize,350);
   });
+  if(window.visualViewport){
+    window.visualViewport.addEventListener('resize',function(){
+      if(Math.abs(window.innerWidth-measuredW)>=2)onResize();
+    });
+  }
+  if(document.fonts&&document.fonts.ready){
+    document.fonts.ready.then(function(){
+      if(mode==='locked'||mode==='info')onResize();
+      else pendingMeasure=true;
+    });
+  }
+  var hiddenAt=0;
   document.addEventListener('visibilitychange',function(){
-    if(!document.hidden)kick();
+    if(document.hidden){hiddenAt=performance.now();return}
+    var shift=performance.now()-hiddenAt;
+    if(hiddenAt&&shift>0){
+      if(tween)tween.start+=shift;
+      if(dwellUntil)dwellUntil+=shift;
+    }
+    hiddenAt=0;
+    lastT=performance.now();
   });
+  if(reducedMQ.addEventListener){
+    reducedMQ.addEventListener('change',function(e){
+      reduced=e.matches;
+      cancelTween(false);dwellUntil=0;
+      measure();
+      if(!reduced){
+        displayPos=targetPos=Math.max(0,Math.min(6,posFromScroll()));
+        gestureStartPos=displayPos;gestureActive=false;
+        setMode(displayPos>6?'info':'scrub');
+        startFetching();
+        render();
+      }
+    });
+  }
 
-  measure(true);
-  if(reduced||window.location.hash||scenePos()>LAST_SCENE+0.45)setSnap(true);
+  var fetchingStarted=false;
+  function startFetching(){
+    if(fetchingStarted||reduced)return;
+    fetchingStarted=true;
+    for(var w=0;w<6;w++)fetchWorker();
+  }
+  /* ---------- Init ---------- */
+  measure();
+  var startPos=posFromScroll();
+  if(reduced){
+    setMode('info');
+  }else if(window.location.hash||startPos>5.45){
+    displayPos=Math.min(startPos,6);targetPos=startPos;
+    setMode('info');
+  }else{
+    displayPos=targetPos=Math.max(0,Math.min(6,startPos));
+    /* Restored mid-journey: settle gently to the nearest lock
+       once, rather than being yanked by snap on load. */
+    gestureStartPos=displayPos;gestureActive=true;
+    var nearest=chooseSettleLock(displayPos);
+    if(Math.abs(nearest-displayPos)>0.03){
+      setMode('scrub');
+      velocity=0;
+      setTimeout(function(){
+        if(mode==='scrub'&&!userInputSeen)settleTo(nearest);
+      },60);
+    }else{
+      displayPos=targetPos=nearest;
+      setMode('locked');
+    }
+    if(displayPos>=3.8)bedroomArmed=false;
+  }
   render();
-  kick();
+  requestAnimationFrame(loop);
+  startFetching();
 
-  /* ---- Original music. Autoplay attempt is delayed a beat so the
-     frames get first claim on bandwidth; first tap starts it sooner. ---- */
+  /* ---- Original music. First tap starts it; tapping for music
+     never cancels the walkthrough. ---- */
   var music=document.getElementById('music');
   var btn=document.getElementById('music-btn');
   var label=document.getElementById('music-label');
   var userMuted=false;
   music.volume=0.75;
-
   function reflect(){
     var playing=!music.paused;
     btn.classList.toggle('playing',playing);
@@ -1243,13 +1367,11 @@
   }
   music.addEventListener('play',reflect);
   music.addEventListener('pause',reflect);
-
   btn.addEventListener('click',function(){
     if(music.paused){userMuted=false;tryPlay()}
     else{userMuted=true;music.pause();reflect()}
   });
-
-  setTimeout(function(){if(music.paused&&!userMuted)tryPlay()},1500);
+  setTimeout(function(){if(music.paused&&!userMuted)tryPlay()},4000);
   function firstGesture(e){
     if(e.target===btn||btn.contains(e.target))return;
     if(music.paused&&!userMuted)tryPlay();
